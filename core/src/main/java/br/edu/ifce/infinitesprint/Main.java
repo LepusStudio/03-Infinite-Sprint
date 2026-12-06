@@ -6,7 +6,7 @@ import com.badlogic.gdx.Screen;
 public class Main extends Game {
     public Gfx gfx;
     public final SistemaMoedas moedas = new SistemaMoedas();
-    public final GerenciadorPerguntas perguntas = new GerenciadorPerguntas();
+    public final GerenciadorPergunta perguntas = new GerenciadorPergunta();
 
     @Override
     public void create() {
