@@ -7,7 +7,7 @@ import java.util.List;
 public class Jogador {
     public enum Direcao { CIMA, BAIXO, ESQUERDA, DIREITA }
 
-    private static final float VELOCIDADE = 95f;
+    private static final float VELOCIDADE = 55f;
 
     private float x;
     private float y;
@@ -54,7 +54,7 @@ public class Jogador {
     private void tentarMover(float mx, float my, Rectangle limites, List<Rectangle> solidos) {
         float nx = x + mx;
         float ny = y + my;
-        pes.set(nx - 6f, ny, 12f, 8f);
+        pes.set(nx - 5f, ny, 10f, 4f);
         if (!limites.contains(pes)) {
             return;
         }
@@ -67,11 +67,11 @@ public class Jogador {
         y = ny;
     }
 
-    public void desenhar(Gfx g) {
+    public void desenhar(Gfx g, Personagem skin) {
         if (sentado) {
-            Sprites.alunoDeCostas(g, x, y + 4f, Cores.AZUL, Cores.CABELO_ESCURO);
+            Sprites.alunoSentado(g, skin, x, y);
         } else {
-            Sprites.alunoTopDown(g, x, y, direcao, andando, tempo);
+            Sprites.alunoTopDown(g, skin, x, y, direcao, andando, tempo);
         }
     }
 

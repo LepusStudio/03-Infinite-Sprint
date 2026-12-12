@@ -13,19 +13,11 @@ public class Obstaculo {
         this.tipo = tipo;
         this.variante = variante;
         this.caixa = (tipo == Tipo.PULAR)
-                ? new Rectangle(x, chao, 28f, 24f)
-                : new Rectangle(x, chao + 22f, 44f, 40f);
+                ? new Rectangle(x, chao, 16f, 14f)
+                : new Rectangle(x, chao + 33f, 24f, 22f);
     }
 
-    public Tipo getTipo() {
-        return tipo;
-    }
-
-    public int getVariante() {
-        return variante;
-    }
-
-    public Rectangle getCaixa() {
-        return caixa;
-    }
+    public Tipo getTipo() { return tipo; }
+    public int getVariante() { return variante; }
+    public Rectangle getCaixa() { return caixa; }
 }

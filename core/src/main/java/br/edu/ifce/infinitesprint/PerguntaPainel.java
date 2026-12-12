@@ -37,24 +37,25 @@ public class PerguntaPainel {
 
     public void desenhar(Gfx g) {
         g.rect(0, 0, Gfx.LARGURA, Gfx.ALTURA, Cores.PRETO, 0.55f);
-        g.rect(50f, 24f, 540f, 312f, Cores.CINZA_ESCURO);
-        g.borda(50f, 24f, 540f, 312f, 3f, Cores.CINZA_CLARO);
+        g.rect(28f, 12f, 400f, 232f, Cores.CINZA_ESCURO);
+        g.borda(28f, 12f, 400f, 232f, 2f, Cores.CINZA_CLARO);
 
         float ratio = Math.max(0f, tempoRestante / TEMPO_LIMITE);
         Color cor = ratio > 0.5f ? Cores.VERDE : (ratio > 0.25f ? Cores.AMARELO : Cores.VERMELHO);
-        g.rect(70f, 306f, 500f, 14f, Cores.PRETO);
-        g.rect(72f, 308f, 496f * ratio, 10f, cor);
-        g.texto("TEMPO: " + (Math.round(tempoRestante * 10f) / 10f) + "s", 70f, 332f, 0.9f, Cores.BRANCO);
+        g.texto("PERGUNTA", 40f, 238f, Gfx.TXT, Cores.OURO);
+        g.texto("TEMPO: " + (Math.round(tempoRestante * 10f) / 10f) + "s", 360f, 238f, Gfx.TXT, Cores.BRANCO);
+        g.rect(40f, 212f, 376f, 10f, Cores.PRETO);
+        g.rect(41f, 213f, 374f * ratio, 8f, cor);
 
-        g.textoQuebrado(pergunta.getEnunciado(), 70f, 288f, 500f, 1.2f, Cores.BRANCO);
+        g.textoQuebrado(pergunta.getEnunciado(), 40f, 204f, 376f, Gfx.TXT_M, Cores.BRANCO);
 
         for (int i = 0; i < Pergunta.NUM_ALTERNATIVAS; i++) {
-            float y = 188f - i * 38f;
+            float y = 140f - i * 26f;
             boolean sel = i == selecionada;
-            g.rect(70f, y, 500f, 32f, sel ? Cores.AZUL : Cores.PRETO, sel ? 0.9f : 0.45f);
-            g.borda(70f, y, 500f, 32f, 2f, sel ? Cores.OURO : Cores.CINZA);
+            g.rect(40f, y, 376f, 22f, sel ? Cores.CORR_AZUL : Cores.PRETO, sel ? 0.95f : 0.45f);
+            g.borda(40f, y, 376f, 22f, 2f, sel ? Cores.OURO : Cores.CINZA);
             String rotulo = (char) ('A' + i) + ") " + pergunta.getAlternativa(i);
-            g.texto((sel ? "> " : "  ") + rotulo, 80f, y + 24f, 1.1f, sel ? Cores.OURO_CLARO : Cores.BRANCO);
+            g.texto((sel ? "> " : "  ") + rotulo, 48f, y + 17f, Gfx.TXT_M, sel ? Cores.OURO_CLARO : Cores.BRANCO);
         }
     }
 }

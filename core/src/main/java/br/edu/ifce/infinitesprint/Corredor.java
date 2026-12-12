@@ -3,14 +3,14 @@ package br.edu.ifce.infinitesprint;
 import com.badlogic.gdx.math.Rectangle;
 
 public class Corredor {
-    public static final float X_TELA = 130f;
+    public static final float X_TELA = 160f;
+    public static final float FOLGA_PORTAO = 40f;
 
-    public static final float FOLGA_PORTAO = 56f;
-
-    private static final float GRAVIDADE = -950f;
-    private static final float VEL_PULO = 340f;
-    private static final float ALTURA_EM_PE = 38f;
-    private static final float ALTURA_AGACHADO = 20f;
+    private static final float GRAVIDADE = -800f;
+    private static final float VEL_PULO = 240f;
+    private static final float LARGURA_CAIXA = 18f;
+    private static final float ALTURA_EM_PE = 42f;
+    private static final float ALTURA_AGACHADO = 30f;
 
     private final float chao;
     private float altura;
@@ -63,7 +63,8 @@ public class Corredor {
     public boolean estaTropecando() { return tropeco > 0f; }
 
     public Rectangle getCaixa(float distancia) {
-        caixa.set(distancia - 8f, chao + altura, 16f, agachado ? ALTURA_AGACHADO : ALTURA_EM_PE);
+        caixa.set(distancia - LARGURA_CAIXA / 2f, chao + altura, LARGURA_CAIXA,
+                agachado ? ALTURA_AGACHADO : ALTURA_EM_PE);
         return caixa;
     }
 
@@ -75,10 +76,10 @@ public class Corredor {
         return Sprites.Pose.CORRENDO;
     }
 
-    public void desenhar(Gfx g) {
+    public void desenhar(Gfx g, Personagem skin) {
         if (invulneravel > 0f && ((int) (tempoAnim * 14f)) % 2 == 0) {
             return;
         }
-        Sprites.alunoLateral(g, X_TELA, chao + altura, pose(), tempoAnim);
+        Sprites.alunoLateral(g, skin, X_TELA, chao + altura, pose(), tempoAnim);
     }
 }

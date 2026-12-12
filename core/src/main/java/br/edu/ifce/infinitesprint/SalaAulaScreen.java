@@ -1,18 +1,21 @@
 package br.edu.ifce.infinitesprint;
 
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
 public class SalaAulaScreen extends SalaBaseScreen {
-    private enum Fase { EXPLORANDO, SENTANDO, PERGUNTA, REACAO }
+    private enum Fase { EXPLORANDO, SENTANDO, PERGUNTA, REACAO, DIALOGO, FUGA }
 
-    private static final float CADEIRA_X = 335f;
-    private static final float CADEIRA_Y = 104f;
-    private static final Color[] CAMISAS = {Cores.VERMELHO, Cores.VERDE, Cores.AMARELO, Cores.ROXO, Cores.CINZA};
-    private static final Color[] CABELOS = {Cores.CABELO_ESCURO, Cores.CABELO_CASTANHO, Cores.CABELO_LOIRO};
+    private DialogoBox dialogo;
+    private float profX = wx(56f);
+    private float profY = wy(100f);
 
-    private final Rectangle zonaCadeira = new Rectangle(295f, 78f, 80f, 52f);
+    private static final int LIVRE_LINHA = 1;
+    private static final int LIVRE_COLUNA = 2;
+
+    private final Rectangle zonaCadeira;
+    private final float sentarX;
+    private final float sentarY;
 
     private Fase fase = Fase.EXPLORANDO;
     private PerguntaPainel painel;
@@ -22,47 +25,18 @@ public class SalaAulaScreen extends SalaBaseScreen {
     private float origemY;
 
     public SalaAulaScreen(Main jogo) {
-        super(jogo, 580f, 40f);
-        montarObjetos();
-    }
-
-    private void montarObjetos() {
-        float[] colX = {60f, 180f, 300f, 420f};
-        float[] linhaY = {32f, 102f, 172f};
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 4; c++) {
-                final float ux = colX[c];
-                final float uy = linhaY[r];
-                final boolean livre = (r == 1 && c == 2);
-                final int idx = r * 4 + c;
-                solidos.add(new Rectangle(ux, uy + 18f, 70f, 22f));
-                if (!livre) {
-                    solidos.add(new Rectangle(ux + 25f, uy, 20f, 16f));
-                }
-                objetos.add(new ObjetoCena(uy, () -> desenharUnidade(ux, uy, livre, idx)));
+        super(jogo, 128f, 246f);
+        for (int l = 0; l < LIN_Y.length; l++) {
+            for (int c = 0; c < COL_X.length; c++) {
+                adicionarUnidade(COL_X[c], LIN_Y[l], !(l == LIVRE_LINHA && c == LIVRE_COLUNA));
             }
         }
-        // professor e sua mesa
-        solidos.add(new Rectangle(520f, 200f, 90f, 26f));
-        objetos.add(new ObjetoCena(232f, () -> Sprites.professorFrente(gfx, 500f, 232f, 0)));
-        objetos.add(new ObjetoCena(200f, () -> {
-            Mobiliario.mesa(gfx, 520f, 200f, 90f);
-            gfx.rect(540f, 216f, 24f, 6f, Cores.BRANCO);
-            gfx.rect(572f, 216f, 12f, 8f, Cores.VERMELHO);
-        }));
-    }
-
-    private void desenharUnidade(float ux, float uy, boolean livre, int idx) {
-        Mobiliario.mesa(gfx, ux, uy + 18f, 70f);
-        Mobiliario.cadeira(gfx, ux + 25f, uy, livre);
-        if (!livre) {
-            Sprites.alunoDeCostas(gfx, ux + 35f, uy + 4f, CAMISAS[idx % CAMISAS.length], CABELOS[idx % CABELOS.length]);
-        } else if (fase == Fase.EXPLORANDO) {
-            float b = MathUtils.sin(tempoSala * 5f) * 3f;
-            gfx.rect(ux + 31f, uy + 48f + b, 8f, 3f, Cores.OURO);
-            gfx.rect(ux + 33f, uy + 45f + b, 4f, 3f, Cores.OURO);
-            gfx.rect(ux + 34f, uy + 43f + b, 2f, 2f, Cores.OURO);
-        }
+        solidos.add(rectArte(64f, 63f, 64f, 35f));
+        float ux = COL_X[LIVRE_COLUNA];
+        float uy = LIN_Y[LIVRE_LINHA];
+        zonaCadeira = rectArte(ux - 14f, uy + 18f, 60f, 44f);
+        sentarX = wx(ux + 16f);
+        sentarY = wy(uy + 36f);
     }
 
     @Override
@@ -82,12 +56,14 @@ public class SalaAulaScreen extends SalaBaseScreen {
             case SENTANDO:
                 tFase += dt;
                 float p = Math.min(1f, tFase / 0.6f);
-                jogador.setPosicao(MathUtils.lerp(origemX, CADEIRA_X, p), MathUtils.lerp(origemY, CADEIRA_Y, p));
-                if (p >= 1f) {
+                if (p < 1f) {
+                    jogador.setPosicao(MathUtils.lerp(origemX, sentarX, p), MathUtils.lerp(origemY, wy(LIN_Y[LIVRE_LINHA] + 40f), p));
+                } else {
+                    jogador.setPosicao(sentarX, sentarY);
                     jogador.setSentado(true);
                 }
                 if (tFase >= 1.3f) {
-                    painel = new PerguntaPainel(jogo.perguntas.sortear());
+                	painel = new PerguntaPainel(jogo.perguntas.sortear());
                     fase = Fase.PERGUNTA;
                 }
                 break;
@@ -102,6 +78,25 @@ public class SalaAulaScreen extends SalaBaseScreen {
             case REACAO:
                 tFase += dt;
                 if ((tFase >= 2.6f || (tFase > 0.9f && Teclado.confirmar())) && !emTransicao()) {
+                    dialogo = new DialogoBox(roteiro(resultado == PerguntaPainel.Resultado.ACERTOU));
+                    fase = Fase.DIALOGO;
+                }
+                break;
+            case DIALOGO:
+                dialogo.atualizar(dt);
+                if (dialogo.isFinalizado()) {
+                    fase = Fase.FUGA;
+                    tFase = 0f;
+                    jogador.setSentado(false);
+                }
+                break;
+            case FUGA:
+                tFase += dt;
+                float alvoY = 20f;
+                jogador.setPosicao(jogador.getX(), Math.max(alvoY, jogador.getY() - 60f * dt));
+                profX += (jogador.getX() - profX) * Math.min(1f, 1.6f * dt);
+                profY += (jogador.getY() + 20f - profY) * Math.min(1f, 1.6f * dt);
+                if (tFase >= 2f && !emTransicao()) {
                     transicao(() -> jogo.irPara(new CorridaScreen(jogo, 0)));
                 }
                 break;
@@ -112,32 +107,29 @@ public class SalaAulaScreen extends SalaBaseScreen {
 
     @Override
     protected void desenhar() {
-        desenharPiso(Cores.PISO_FISICA_A, Cores.PISO_FISICA_B);
-        desenharParede(Cores.PAREDE_SALA, Cores.PAREDE_SALA_ESCURA);
+        desenharSala(gfx.assets.salaFisica);
 
-        // quadro
-        gfx.rect(170f, 270f, 300f, 4f, Cores.MADEIRA);
-        gfx.rect(170f, 272f, 300f, 78f, Cores.MADEIRA_ESCURA);
-        gfx.rect(176f, 278f, 288f, 66f, Cores.QUADRO_VERDE);
-        gfx.texto("F = m . a        v = d / t", 190f, 336f, 1.1f, Cores.BRANCO);
-        gfx.texto("E = m . c^2      2x + 6 = 20", 190f, 312f, 1.1f, Cores.BRANCO);
-        gfx.texto("a^2 + b^2 = c^2", 190f, 290f, 1.1f, Cores.CINZA_CLARO);
-        // janela e relogio
-        gfx.rect(30f, 276f, 96f, 64f, Cores.BRANCO);
-        gfx.rect(34f, 280f, 88f, 56f, Cores.VIDRO);
-        gfx.rect(76f, 280f, 4f, 56f, Cores.BRANCO);
-        gfx.rect(520f, 296f, 34f, 34f, Cores.BRANCO);
-        gfx.rect(524f, 300f, 26f, 26f, Cores.CINZA_CLARO);
-        gfx.rect(536f, 312f, 2f, 10f, Cores.PRETO);
-        gfx.rect(536f, 312f, 8f, 2f, Cores.PRETO);
-        // porta lateral
-        gfx.rect(626f, 20f, 14f, 60f, Cores.MADEIRA_ESCURA);
-        gfx.rect(628f, 50f, 3f, 3f, Cores.OURO);
-
-        desenharObjetosEJogador();
+        int idx = 0;
+        for (int l = 0; l < LIN_Y.length; l++) {
+            for (int c = 0; c < COL_X.length; c++) {
+                if (!(l == LIVRE_LINHA && c == LIVRE_COLUNA)) {
+                    desenharEstudante(idx++, COL_X[c], LIN_Y[l]);
+                }
+            }
+        }
+        if (fase == Fase.FUGA) {
+            Sprites.professorCorrendo(gfx, 0, profX, profY, tempoSala);
+        } else {
+            Sprites.professorParado(gfx, 0, profX, profY, false);
+        }
 
         if (fase == Fase.EXPLORANDO) {
-            gfx.texto("Encontre a única cadeira livre!   W A S D: andar", 8f, 24f, 0.85f, Cores.BRANCO);
+            desenharSeta(COL_X[LIVRE_COLUNA] + 16f, LIN_Y[LIVRE_LINHA] + 6f);
+        }
+        jogador.desenhar(gfx, jogo.personagem);
+
+        if (fase == Fase.EXPLORANDO) {
+            gfx.texto("Encontre a única cadeira livre!", 6f, 12f, Gfx.TXT, Cores.BRANCO);
             if (zonaCadeira.contains(jogador.getX(), jogador.getY())) {
                 desenharAviso("PRESSIONE ENTER PARA SENTAR");
             }
@@ -145,15 +137,27 @@ public class SalaAulaScreen extends SalaBaseScreen {
             painel.desenhar(gfx);
         } else if (fase == Fase.REACAO) {
             desenharReacao();
+        } else if (fase == Fase.DIALOGO) {
+            dialogo.desenhar(gfx, 0, tempoSala);
         }
+    }
+
+    private static java.util.List<LinhaDialogo> roteiro(boolean acertou) {
+        java.util.List<LinhaDialogo> l = new java.util.ArrayList<>();
+        l.add(LinhaDialogo.professor(acertou ? "Sabichão aqui não tem vez!"
+                : "Errou?! Eu expliquei isso a aula inteira!", Sprites.Humor.BRAVO));
+        l.add(LinhaDialogo.aluno("Calma, professora Jessyca, foi sem querer..."));
+        l.add(LinhaDialogo.professor("VOLTA AQUI AGORA!!!", Sprites.Humor.BRAVO));
+        l.add(LinhaDialogo.narrador("A professora está furiosa. CORRA!"));
+        return l;
     }
 
     private void desenharReacao() {
         boolean acertou = resultado == PerguntaPainel.Resultado.ACERTOU;
         gfx.rect(0f, 0f, Gfx.LARGURA, Gfx.ALTURA, Cores.PRETO, 0.7f);
-        gfx.rect(220f, 120f, 200f, 200f, Cores.CINZA_ESCURO);
-        gfx.borda(220f, 120f, 200f, 200f, 3f, acertou ? Cores.VERDE : Cores.VERMELHO);
-        Sprites.cabecaProfessor(gfx, 320f, 232f, 6f, 0, acertou ? Sprites.Humor.FELIZ : Sprites.Humor.BRAVO, tempoSala);
+        gfx.rect(128f, 52f, 200f, 164f, Cores.CINZA_ESCURO);
+        gfx.borda(128f, 52f, 200f, 164f, 2f, acertou ? Cores.VERDE : Cores.VERMELHO);
+        Sprites.cabecaProfessor(gfx, 0, 228f, 160f, 3.5f, Sprites.Humor.BRAVO, tempoSala);
 
         String titulo;
         if (acertou) {
@@ -163,11 +167,11 @@ public class SalaAulaScreen extends SalaBaseScreen {
         } else {
             titulo = "RESPOSTA ERRADA!";
         }
-        gfx.textoCentro(titulo, 320f, 110f, 2f, acertou ? Cores.VERDE : Cores.VERMELHO);
-        gfx.textoCentro(acertou ? "Muito bem! Mas o sinal tocou... corra!"
-                : "O professor não gostou nada disso... CORRA!", 320f, 70f, 1f, Cores.BRANCO);
+        gfx.textoCentro(titulo, 228f, 106f, Gfx.TXT_G, acertou ? Cores.VERDE : Cores.VERMELHO);
+        gfx.textoCentro(acertou ? "Sabichão aqui não tem vez!"
+                : "O professor não gostou nada disso... CORRA!", 228f, 84f, Gfx.TXT, Cores.BRANCO);
         if (tFase > 0.9f) {
-            gfx.textoCentro("ENTER para continuar", 320f, 46f, 0.8f, Cores.CINZA_CLARO);
+            gfx.textoCentro("ENTER para continuar", 228f, 66f, Gfx.TXT, Cores.CINZA_CLARO);
         }
     }
 }

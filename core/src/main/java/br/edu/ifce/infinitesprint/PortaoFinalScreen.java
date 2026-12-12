@@ -63,8 +63,8 @@ public class PortaoFinalScreen extends BaseScreen {
                 if (tFase >= 1.6f) fase = Fase.ATRAVESSANDO;
                 break;
             case ATRAVESSANDO:
-                jogadorX += 120f * dt;
-                if (jogadorX > 440f && !emTransicao()) {
+                jogadorX += 60f * dt;
+                if (jogadorX > 230f && !emTransicao()) {
                     transicao(() -> jogo.irPara(new VitoriaScreen(jogo)));
                 }
                 break;
@@ -101,54 +101,50 @@ public class PortaoFinalScreen extends BaseScreen {
         CenarioFloresta.desenharPortao(gfx, CenarioFloresta.PORTAO_X_TELA, abertura);
 
         boolean correndo = fase == Fase.ATRAVESSANDO;
-        Sprites.alunoLateral(gfx, jogadorX, CenarioFloresta.CHAO,
+        Sprites.alunoLateral(gfx, jogo.personagem, jogadorX, CenarioFloresta.CHAO,
                 correndo ? Sprites.Pose.CORRENDO : Sprites.Pose.PARADO, t);
 
         if (fase == Fase.DIGITANDO || fase == Fase.VALIDANDO) {
             desenharTeclado();
         }
         if (fase == Fase.ABRINDO) {
-            gfx.textoCentro("SENHA CORRETA!", 320f, 330f, 2f, Cores.VERDE);
+            gfx.textoCentro("SENHA CORRETA!", 228f, 246f, Gfx.TXT_G, Cores.VERDE);
         }
-        gfx.rect(8f, 324f, 100f, 28f, Cores.PRETO, 0.6f);
-        Moeda.desenharIcone(gfx, 16f, 331f, t);
-        gfx.texto("x " + jogo.moedas.getTotal(), 40f, 347f, 1.3f, Cores.OURO_CLARO);
+        Moeda.desenharIcone(gfx, 10f, 228f, t);
+        gfx.texto("x " + jogo.moedas.getTotal(), 24f, 240f, Gfx.TXT_M, Cores.OURO_CLARO);
     }
 
     private void desenharTeclado() {
-        float px = 330f + MathUtils.sin(t * 60f) * 4f * Math.max(0f, tremor);
-        float py = 28f;
-        gfx.rect(px, py, 290f, 296f, Cores.CINZA_ESCURO);
-        gfx.borda(px, py, 290f, 296f, 3f, Cores.CINZA_CLARO);
-        gfx.textoCentro("PORTÃO TRANCADO", px + 145f, py + 286f, 1.2f, Cores.OURO);
-        gfx.textoCentro("Digite a senha de 4 dígitos", px + 145f, py + 264f, 0.85f, Cores.BRANCO);
+        float px = 272f + MathUtils.sin(t * 60f) * 3f * Math.max(0f, tremor);
+        gfx.rect(px, 8f, 180f, 240f, Cores.CINZA_ESCURO);
+        gfx.borda(px, 8f, 180f, 240f, 2f, Cores.CINZA_CLARO);
+        gfx.textoCentro("PORTÃO TRANCADO", px + 90f, 242f, Gfx.TXT_M, Cores.OURO);
+        gfx.textoCentro("Digite a senha de 4 dígitos", px + 90f, 224f, Gfx.TXT, Cores.BRANCO);
 
-        // visor
         for (int i = 0; i < SENHA.length(); i++) {
-            float bx = px + 45f + i * 52f;
-            gfx.rect(bx, py + 206f, 44f, 48f, Cores.PRETO);
-            gfx.borda(bx, py + 206f, 44f, 48f, 2f, i == digitos.length() ? Cores.OURO : Cores.CINZA);
+            float bx = px + 25f + i * 34f;
+            gfx.rect(bx, 182f, 28f, 30f, Cores.PRETO);
+            gfx.borda(bx, 182f, 28f, 30f, 2f, i == digitos.length() ? Cores.OURO : Cores.CINZA);
             if (i < digitos.length()) {
-                gfx.textoCentro(String.valueOf(digitos.charAt(i)), bx + 22f, py + 244f, 2f, Cores.BRANCO);
+                gfx.textoCentro(String.valueOf(digitos.charAt(i)), bx + 14f, 208f, Gfx.TXT_G, Cores.BRANCO);
             }
         }
 
-        // teclas
         for (int l = 0; l < LINHAS; l++) {
             for (int c = 0; c < COLUNAS; c++) {
-                float bx = px + 53f + c * 64f;
-                float by = py + 162f - l * 42f;
+                float bx = px + 18f + c * 50f;
+                float by = 146f - l * 30f;
                 boolean sel = l == linha && c == coluna;
-                gfx.rect(bx, by, 56f, 34f, sel ? Cores.AZUL : Cores.PRETO, sel ? 1f : 0.6f);
-                gfx.borda(bx, by, 56f, 34f, 2f, sel ? Cores.OURO : Cores.CINZA);
-                gfx.textoCentro(TECLAS[l * COLUNAS + c], bx + 28f, by + 26f, 1.3f, Cores.BRANCO);
+                gfx.rect(bx, by, 44f, 24f, sel ? Cores.CORR_AZUL : Cores.PRETO, sel ? 1f : 0.6f);
+                gfx.borda(bx, by, 44f, 24f, 2f, sel ? Cores.OURO : Cores.CINZA);
+                gfx.textoCentro(TECLAS[l * COLUNAS + c], bx + 22f, by + 19f, Gfx.TXT_M, Cores.BRANCO);
             }
         }
 
         if (tempoMensagem > 0f) {
-            gfx.textoCentro(mensagem, px + 145f, py + 24f, 0.95f, Cores.VERMELHO);
+            gfx.textoCentro(mensagem, px + 90f, 36f, Gfx.TXT, Cores.VERMELHO);
         } else {
-            gfx.textoCentro("<: apagar   C: limpar   W A S D + ENTER", px + 145f, py + 24f, 0.75f, Cores.CINZA_CLARO);
+            gfx.textoCentro("<: apagar   C: limpar", px + 90f, 36f, Gfx.TXT, Cores.CINZA_CLARO);
         }
     }
 }

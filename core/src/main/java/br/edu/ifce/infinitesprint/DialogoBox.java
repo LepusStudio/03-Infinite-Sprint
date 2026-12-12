@@ -23,7 +23,7 @@ public class DialogoBox {
         if (Teclado.confirmar()) {
             int total = linhas.get(indice).texto.length();
             if (tempo * LETRAS_POR_SEGUNDO < total) {
-                tempo = 999f;      // revela tudo
+                tempo = 999f;
             } else {
                 indice++;
                 tempo = 0f;
@@ -34,21 +34,21 @@ public class DialogoBox {
     public void desenhar(Gfx g, int tipoProfessor, float t) {
         if (isFinalizado()) return;
         LinhaDialogo l = linhas.get(indice);
-        g.rect(20f, 14f, 600f, 104f, Cores.PRETO, 0.88f);
-        g.borda(20f, 14f, 600f, 104f, 3f, Cores.CINZA_CLARO);
-        g.rect(20f, 118f, 130f, 20f, Cores.AZUL);
-        g.textoCentro(l.quem, 85f, 134f, 0.9f, Cores.BRANCO);
+        g.rect(8f, 6f, 440f, 70f, Cores.PRETO, 0.9f);
+        g.borda(8f, 6f, 440f, 70f, 2f, Cores.CINZA_CLARO);
+        g.rect(8f, 76f, 90f, 14f, Cores.CORR_AZUL);
+        g.textoCentro(l.professor ? (tipoProfessor == 0 ? "JESSYCA" : "ROGER") : l.quem, 53f, 88f, Gfx.TXT, Cores.BRANCO);
 
-        float xTexto = 36f;
+        float xTexto = 18f;
         if (l.professor) {
-            g.rect(30f, 22f, 84f, 88f, Cores.CINZA_ESCURO);
-            Sprites.cabecaProfessor(g, 72f, 70f, 2.6f, tipoProfessor, l.humor, t);
-            xTexto = 128f;
+            g.rect(14f, 12f, 66f, 58f, Cores.CINZA_ESCURO);
+            Sprites.cabecaProfessor(g, tipoProfessor, 47f, 41f, 2f, l.humor, t);
+            xTexto = 92f;
         }
         int visiveis = Math.min(l.texto.length(), (int) (tempo * LETRAS_POR_SEGUNDO));
-        g.textoQuebrado(l.texto.substring(0, visiveis), xTexto, 104f, 480f, 1.1f, Cores.BRANCO);
+        g.textoQuebrado(l.texto.substring(0, visiveis), xTexto, 68f, 340f, Gfx.TXT, Cores.BRANCO);
         if (visiveis >= l.texto.length() && ((int) (t * 3f)) % 2 == 0) {
-            g.texto("ENTER >", 548f, 34f, 0.8f, Cores.OURO);
+            g.texto("ENTER >", 396f, 20f, Gfx.TXT, Cores.OURO);
         }
     }
 }

@@ -10,14 +10,14 @@ import java.util.Random;
 
 public abstract class CorridaBaseScreen extends BaseScreen {
     protected static final float DURACAO = 20f;
-    protected static final float CHAO = CenarioCorredor.CHAO;
 
     private enum Fase { CORRENDO, CHEGANDO, PARADO }
 
     protected final int tipoProfessor;
     private final Cenario cenario;
     private final String titulo;
-    private final Corredor corredor = new Corredor(CHAO);
+    private final float chao;
+    private final Corredor corredor;
     private final List<Obstaculo> obstaculos = new ArrayList<>();
     private final List<Moeda> moedas = new ArrayList<>();
     private final Random rng = new Random();
@@ -25,19 +25,20 @@ public abstract class CorridaBaseScreen extends BaseScreen {
     private Fase fase = Fase.CORRENDO;
     private float tempo;
     private float distancia;
-    private float velocidade = 150f;
+    private float velocidade = 60f;
     private float tempoAnim;
-    private float proximoSpawn = 700f;
+    private float proximoSpawn = 300f;
     private float portaoX;
     private float esperaPortao;
-    private float aproximacao;
-    private float profX = 28f;
+    private float profX = Corredor.X_TELA - 135f;
 
     protected CorridaBaseScreen(Main jogo, Cenario cenario, int tipoProfessor, String titulo) {
         super(jogo);
         this.cenario = cenario;
         this.tipoProfessor = tipoProfessor;
         this.titulo = titulo;
+        this.chao = cenario.getChaoY();
+        this.corredor = new Corredor(chao);
     }
 
     protected abstract Screen criarProximaTela(float distanciaFinal);
@@ -52,12 +53,17 @@ public abstract class CorridaBaseScreen extends BaseScreen {
     @Override
     protected void atualizar(float dt) {
         tempoAnim += dt;
+        if (jogo.colisoes >= 3) {
+            profX += (Corredor.X_TELA - 22f - profX) * Math.min(1f, 3f * dt);
+            if (Teclado.confirmar() && !emTransicao()) transicao(jogo::irParaMenu);
+            return;
+        }
         if (fase == Fase.CORRENDO) {
             tempo += dt;
         }
         float prog = Math.min(tempo / DURACAO, 1f);
 
-        float base = 170f + 70f * prog;
+        float base = 64f + 26f * prog;
         float alvo = base;
         if (fase == Fase.CORRENDO && Teclado.direitaPressionada()) alvo = base * 1.35f;
         if (corredor.estaTropecando()) alvo *= 0.35f;
@@ -65,13 +71,13 @@ public abstract class CorridaBaseScreen extends BaseScreen {
 
         if (fase == Fase.CHEGANDO) {
             float restante = portaoX - Corredor.FOLGA_PORTAO - distancia;
-            if (restante <= 1f) {
+            if (restante <= 0.5f) {
                 distancia = portaoX - Corredor.FOLGA_PORTAO;
                 velocidade = 0f;
                 fase = Fase.PARADO;
                 esperaPortao = 0.9f;
             } else {
-                velocidade = Math.min(velocidade, Math.max(30f, restante * 1.8f));
+                velocidade = Math.min(velocidade, Math.max(14f, restante * 1.8f));
             }
         }
 
@@ -79,9 +85,9 @@ public abstract class CorridaBaseScreen extends BaseScreen {
         distancia += velocidade * dt;
 
         if (fase == Fase.CORRENDO && tempo < DURACAO - 2.5f) {
-            while (proximoSpawn < distancia + 760f) {
+            while (proximoSpawn < distancia + 460f) {
                 float largura = criarPadrao(proximoSpawn, prog);
-                proximoSpawn += largura + MathUtils.lerp(300f, 190f, prog) + rng.nextFloat() * 60f;
+                proximoSpawn += largura + MathUtils.lerp(150f, 100f, prog) + rng.nextFloat() * 30f;
             }
         }
 
@@ -96,82 +102,85 @@ public abstract class CorridaBaseScreen extends BaseScreen {
             for (Obstaculo o : obstaculos) {
                 if (o.getCaixa().overlaps(jogadorCaixa)) {
                     corredor.tropecar();
-                    aproximacao = Math.min(4f, aproximacao + 1f);
+                    jogo.colisoes++;
                     break;
                 }
             }
         }
-        aproximacao = Math.max(0f, aproximacao - 0.25f * dt);
-
-        final float limiteEsq = distancia - 200f;
+        final float limiteEsq = distancia - 100f;
         obstaculos.removeIf(o -> o.getCaixa().x + o.getCaixa().width < limiteEsq);
-        moedas.removeIf(m -> m.getCaixa().x + 20f < limiteEsq);
+        moedas.removeIf(m -> m.getCaixa().x + 12f < limiteEsq);
 
-        float alvoProf = fase == Fase.CORRENDO ? 28f + aproximacao * 18f : -70f;
+        float alvoProf = fase == Fase.CORRENDO ? Corredor.X_TELA - (135f - 38f * jogo.colisoes) : -40f;
         profX += (alvoProf - profX) * Math.min(1f, 3f * dt);
 
         if (!emTransicao()) {
             if (fase == Fase.CORRENDO && tempo >= DURACAO) {
                 if (terminaNoPortao()) {
                     fase = Fase.CHEGANDO;
-                    portaoX = distancia + (Gfx.LARGURA - Corredor.X_TELA) + 30f;
-                    final float limite = portaoX - 150f;
+                    portaoX = distancia + (Gfx.LARGURA - Corredor.X_TELA) + 10f;
+                    final float limite = portaoX - 60f;
                     obstaculos.removeIf(o -> o.getCaixa().x > limite);
-                    moedas.removeIf(m -> m.getCaixa().x > limite + 100f);
+                    moedas.removeIf(m -> m.getCaixa().x > limite + 30f);
                 } else {
                     final float d = distancia;
-                    transicao(() -> jogo.irPara(criarProximaTela(d)));
+                    concluir(d);
                 }
             } else if (fase == Fase.PARADO) {
                 esperaPortao -= dt;
                 if (esperaPortao <= 0f) {
                     final float d = distancia;
-                    transicao(() -> jogo.irPara(criarProximaTela(d)));
+                    concluir(d);
                 }
             }
         }
     }
 
+    private void concluir(final float d) {
+        jogo.distanciaPx += d;
+        transicao(() -> jogo.irPara(criarProximaTela(d)));
+    }
+
     private float criarPadrao(float x, float prog) {
         int sorteio = rng.nextInt(100);
         if (prog > 0.45f && sorteio < 25) {
-            obstaculos.add(new Obstaculo(Obstaculo.Tipo.PULAR, rng.nextInt(3), x + 60f, CHAO));
-            arco(x + 22f, 6);
-            obstaculos.add(new Obstaculo(Obstaculo.Tipo.AGACHAR, rng.nextInt(2), x + 250f, CHAO));
-            fileira(x + 252f, 3, 14f, 4f);
-            return 310f;
+            obstaculos.add(new Obstaculo(Obstaculo.Tipo.PULAR, rng.nextInt(3), x + 24f, chao));
+            arco(x + 9f, 6);
+            obstaculos.add(new Obstaculo(Obstaculo.Tipo.AGACHAR, rng.nextInt(2), x + 100f, chao));
+            fileira(x + 102f, 3, 8f, 3f);
+            return 130f;
         } else if (sorteio < 45) {
-            obstaculos.add(new Obstaculo(Obstaculo.Tipo.PULAR, rng.nextInt(3), x + 60f, CHAO));
-            arco(x + 22f, 6);
-            return 160f;
+            obstaculos.add(new Obstaculo(Obstaculo.Tipo.PULAR, rng.nextInt(3), x + 24f, chao));
+            arco(x + 9f, 6);
+            return 66f;
         } else if (sorteio < 65) {
-            obstaculos.add(new Obstaculo(Obstaculo.Tipo.AGACHAR, rng.nextInt(2), x + 30f, CHAO));
-            fileira(x + 22f, 5, 16f, 4f);
-            return 110f;
+            obstaculos.add(new Obstaculo(Obstaculo.Tipo.AGACHAR, rng.nextInt(2), x + 12f, chao));
+            fileira(x + 8f, 5, 8f, 3f);
+            return 50f;
         } else if (sorteio < 80) {
-            fileira(x, 6, 24f, 40f);
-            return 144f;
+            fileira(x, 6, 10f, 22f);
+            return 60f;
         } else if (sorteio < 92) {
-            fileira(x, 7, 20f, 4f);
-            return 140f;
+            fileira(x, 7, 10f, 3f);
+            return 70f;
         } else {
             for (int i = 0; i < 6; i++) {
-                moedas.add(new Moeda(x + i * 22f, CHAO + 6f + i * 9f, rng.nextFloat() * 6f));
+                moedas.add(new Moeda(x + i * 9f, chao + 3f + i * 4f, rng.nextFloat() * 6f));
             }
-            return 132f;
+            return 54f;
         }
     }
 
     private void arco(float xInicio, int n) {
         for (int i = 0; i < n; i++) {
-            float altura = 10f + MathUtils.sin(MathUtils.PI * i / (n - 1)) * 46f;
-            moedas.add(new Moeda(xInicio + i * 24f, CHAO + altura, rng.nextFloat() * 6f));
+            float altura = 4f + MathUtils.sin(MathUtils.PI * i / (n - 1)) * 24f;
+            moedas.add(new Moeda(xInicio + i * 10f, chao + altura, rng.nextFloat() * 6f));
         }
     }
 
     private void fileira(float xInicio, int n, float passo, float alturaDoChao) {
         for (int i = 0; i < n; i++) {
-            moedas.add(new Moeda(xInicio + i * passo, CHAO + alturaDoChao, rng.nextFloat() * 6f));
+            moedas.add(new Moeda(xInicio + i * passo, chao + alturaDoChao, rng.nextFloat() * 6f));
         }
     }
 
@@ -183,38 +192,32 @@ public abstract class CorridaBaseScreen extends BaseScreen {
         }
         for (Moeda m : moedas) {
             float sx = m.getCaixa().x - distancia + Corredor.X_TELA;
-            if (sx > -20f && sx < Gfx.LARGURA + 20f) {
+            if (sx > -12f && sx < Gfx.LARGURA + 12f) {
                 m.desenhar(gfx, sx, tempoAnim);
             }
         }
         for (Obstaculo o : obstaculos) {
             float sx = o.getCaixa().x - distancia + Corredor.X_TELA;
-            if (sx > -60f && sx < Gfx.LARGURA + 20f) {
+            if (sx > -30f && sx < Gfx.LARGURA + 10f) {
                 cenario.desenharObstaculo(gfx, o, sx);
             }
         }
-        if (profX > -50f) {
-            Sprites.professorLateral(gfx, profX, CHAO, tipoProfessor, tempoAnim);
+        if (profX > -30f) {
+            Sprites.professorCorrendo(gfx, tipoProfessor, profX, chao, tempoAnim);
         }
-        corredor.desenhar(gfx);
+        corredor.desenhar(gfx, jogo.personagem);
         desenharHud();
+        gfx.texto("COLISÕES: " + jogo.colisoes + "/3", 10f, 218f, Gfx.TXT_M, Cores.BRANCO);
+        if (jogo.colisoes >= 3) {
+            gfx.rect(60f, 150f, 336f, 60f, Cores.PRETO, 0.8f);
+            gfx.textoCentro("VOCÊ FOI PEGO! FIM DE JOGO", 228f, 196f, Gfx.TXT_M, Cores.VERMELHO);
+            gfx.textoCentro("ENTER: voltar ao menu", 228f, 170f, Gfx.TXT_M, Cores.BRANCO);
+        }
     }
 
     private void desenharHud() {
-        gfx.rect(8f, 324f, 100f, 28f, Cores.PRETO, 0.6f);
-        Moeda.desenharIcone(gfx, 16f, 331f, tempoAnim);
-        gfx.texto("x " + jogo.moedas.getTotal(), 40f, 347f, 1.3f, Cores.OURO_CLARO);
-
-        float restante = Math.max(0f, DURACAO - tempo);
-        gfx.rect(404f, 324f, 228f, 28f, Cores.PRETO, 0.6f);
-        gfx.texto(titulo, 412f, 349f, 0.8f, Cores.CINZA_CLARO);
-        gfx.texto((int) Math.ceil(restante) + "s", 596f, 349f, 0.95f, Cores.BRANCO);
-        gfx.rect(412f, 330f, 180f, 6f, Cores.CINZA_ESCURO);
-        gfx.rect(412f, 330f, 180f * Math.min(tempo / DURACAO, 1f), 6f, Cores.VERDE);
-
-        if (tempo < 6f) {
-            gfx.rect(60f, 8f, 520f, 22f, Cores.PRETO, 0.6f);
-            gfx.textoCentro("D: correr mais    W: pular    S: agachar    ESC: pausar", 320f, 25f, 0.85f, Cores.BRANCO);
-        }
+        gfx.texto(titulo, 10f, 244f, Gfx.TXT_M, Cores.CINZA_CLARO);
+        Moeda.desenharIcone(gfx, 350f, 232f, tempoAnim);
+        gfx.texto("MOEDAS: " + jogo.moedas.getTotal(), 366f, 244f, Gfx.TXT_M, Cores.OURO_CLARO);
     }
 }

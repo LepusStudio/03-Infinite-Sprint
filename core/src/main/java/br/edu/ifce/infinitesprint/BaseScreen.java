@@ -1,6 +1,8 @@
 package br.edu.ifce.infinitesprint;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 public abstract class BaseScreen implements Screen {
@@ -67,7 +69,7 @@ public abstract class BaseScreen implements Screen {
             }
         }
 
-        ScreenUtils.clear(0f, 0f, 0f, 1f);
+        ScreenUtils.clear(Cores.FUNDO.r, Cores.FUNDO.g, Cores.FUNDO.b, 1f);
         gfx.iniciarQuadro();
         desenhar();
         if (pausado) {
@@ -84,13 +86,18 @@ public abstract class BaseScreen implements Screen {
         gfx.redimensionar(largura, altura);
     }
 
-    @Override public void show() { }
+    @Override
+    public void show() {
+        Gdx.input.setInputProcessor(null);
+        Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Arrow);
+    }
+
     @Override public void pause() { }
     @Override public void resume() { }
     @Override public void hide() { }
 
     @Override
     public void dispose() {
-        // Gfx
+
     }
 }

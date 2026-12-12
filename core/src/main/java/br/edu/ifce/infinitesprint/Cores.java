@@ -84,4 +84,15 @@ public final class Cores {
     public static final Color GRAMA_ESCURA = c("357a38");
     public static final Color TERRA = c("8a6038");
     public static final Color TERRA_ESCURA = c("6e4a2a");
+
+    public static final Color FUNDO = c("333333");
+    public static final Color TINT_BRAVO = c("ffb0a0");
+    public static final Color CORR_VERMELHO = c("f0583c");
+    public static final Color CORR_CREME = c("fde2cf");
+    public static final Color CORR_PORTA = c("f8be9c");
+    public static final Color CORR_PORTA_BORDA = c("a02a3c");
+    public static final Color CORR_ARMARIO = c("adb8be");
+    public static final Color CORR_AZUL = c("1f5fc7");
+    public static final Color CORR_MARROM = c("9a5238");
+    public static final Color CORR_PAREDE_ALTA = c("a56058");
 }

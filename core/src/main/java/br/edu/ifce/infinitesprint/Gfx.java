@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
@@ -16,18 +17,43 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import java.text.Normalizer;
 
 public class Gfx implements Disposable {
-    public static final float LARGURA = 640f;
-    public static final float ALTURA = 360f;
+    public static final float LARGURA = 456f;
+    public static final float ALTURA = 256f;
+
+    public static final float TXT = 2f / 3f;
+    public static final float TXT_M = 1f;
+    public static final float TXT_G = 4f / 3f;
+    public static final float TXT_GG = 5f / 3f;
 
     public final OrthographicCamera camera = new OrthographicCamera();
     public final FitViewport viewport = new FitViewport(LARGURA, ALTURA, camera);
     public final SpriteBatch batch = new SpriteBatch();
-    public final BitmapFont fonte = new BitmapFont();
+    public final BitmapFont fonte = criarFonte();
+    private float escalaFonte = 1f;
+    public final Assets assets;
 
     private final Texture pixel;
     private final GlyphLayout layout = new GlyphLayout();
     private final Vector2 mouse = new Vector2();
     private final boolean fonteTemAcentos;
+
+    private static final String FONTE_TTF = "VCR_OSD_MONO.ttf";
+
+    private static BitmapFont criarFonte() {
+        if (!Gdx.files.internal(FONTE_TTF).exists()) {
+            Gdx.app.error("Fonte", "Coloque " + FONTE_TTF + " na pasta assets.");
+            return new BitmapFont();
+        }
+        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator g =
+                new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator(Gdx.files.internal(FONTE_TTF));
+        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter p =
+                new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter();
+        p.size = 48;
+        BitmapFont f = g.generateFont(p);
+        f.setUseIntegerPositions(false);
+        g.dispose();
+        return f;
+    }
 
     public Gfx() {
         Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -35,10 +61,11 @@ public class Gfx implements Disposable {
         pm.fill();
         pixel = new Texture(pm);
         pm.dispose();
-        fonte.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-
+        fonte.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        if (Gdx.files.internal(FONTE_TTF).exists()) escalaFonte = 0.25f;
         fonteTemAcentos = fonte.getData().hasGlyph('\u00c3') && fonte.getData().hasGlyph('\u00ea')
                 && fonte.getData().hasGlyph('\u00e7');
+        assets = new Assets();
     }
 
     public void redimensionar(int largura, int altura) {
@@ -74,6 +101,26 @@ public class Gfx implements Disposable {
         rect(x + w - e, y, e, h, c);
     }
 
+    public void desenhar(Texture t, float x, float y) {
+        batch.draw(t, Math.round(x), Math.round(y));
+    }
+
+    public void desenhar(TextureRegion r, float x, float y, float w, float h, boolean espelhar) {
+        float px = Math.round(x);
+        float py = Math.round(y);
+        if (espelhar) {
+            batch.draw(r, px + w, py, -w, h);
+        } else {
+            batch.draw(r, px, py, w, h);
+        }
+    }
+
+    public void desenhar(TextureRegion r, float x, float y, float w, float h, boolean espelhar, Color tint) {
+        batch.setColor(tint);
+        desenhar(r, x, y, w, h, espelhar);
+        batch.setColor(Color.WHITE);
+    }
+
     private String ajustar(String s) {
         if (fonteTemAcentos) {
             return s;
@@ -83,7 +130,7 @@ public class Gfx implements Disposable {
 
     private void preparar(String texto, float escala, float largura, boolean quebrar) {
         String s = ajustar(texto);
-        fonte.getData().setScale(escala);
+        fonte.getData().setScale(escala * escalaFonte);
         if (quebrar) {
             layout.setText(fonte, s, Color.WHITE, largura, Align.left, true);
         } else {
@@ -92,10 +139,12 @@ public class Gfx implements Disposable {
     }
 
     private void desenharLayout(float x, float y, Color c) {
+        float px = Math.round(x);
+        float py = Math.round(y);
         fonte.setColor(0f, 0f, 0f, 0.6f);
-        fonte.draw(batch, layout, x + 1f, y - 1f);
+        fonte.draw(batch, layout, px + 1f, py - 1f);
         fonte.setColor(c);
-        fonte.draw(batch, layout, x, y);
+        fonte.draw(batch, layout, px, py);
     }
 
     public void texto(String s, float x, float y, float escala, Color c) {
@@ -123,5 +172,6 @@ public class Gfx implements Disposable {
         batch.dispose();
         fonte.dispose();
         pixel.dispose();
+        assets.dispose();
     }
 }
