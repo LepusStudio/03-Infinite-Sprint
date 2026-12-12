@@ -19,8 +19,8 @@ class TelaLogin extends TelaBase {
         super(jogo);
         vidro(170, 168, 300, 160);
 
-        stage.addActor(new RotuloPixel(jogo, "BEM-VINDO AO", 3, Sessao.COR_CREME, 0, 26, Sessao.LARGURA));
-        stage.addActor(new RotuloPixel(jogo, "INFINITE SPRINT!", 5, Sessao.COR_OURO, 0, 64, Sessao.LARGURA));
+        stage.addActor(new RotuloPixel(jogo, "BEM-VINDO AO", 3, Sessao.COR_CREME, 0, 18, Sessao.LARGURA));
+        stage.addActor(new RotuloPixel(jogo, "INFINITE SPRINT!", 5, Sessao.COR_OURO, 0, 65, Sessao.LARGURA));
         stage.addActor(new RotuloPixel(jogo, "DIGITE O SEU NOME:", 2, Sessao.COR_CREME, 190, 176, 260, false));
 
         caixa = caixaDeTexto();

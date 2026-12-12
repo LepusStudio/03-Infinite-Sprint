@@ -49,6 +49,7 @@ class BotaoPixel extends Actor implements Focavel {
         pintor.ret(batch, PixelFonte.clarear(c, 0.45f), x + 3, topo + 3 + dy, w - 6, 3);
 
         int esc = 2;
+        while (esc > 1 && PixelFonte.largura(rotulo, esc) + 4 > w - 12) esc--;
         int areaTopo = 3 + dy, areaAlt = h - 9 - dy;
         int yLetra = areaTopo + (areaAlt - 7 * esc) / 2;
         PixelFonte.desenharCentrado(pintor, batch, rotulo, x + w / 2, topo + yLetra - PixelFonte.TOPO * esc,

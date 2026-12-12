@@ -32,10 +32,12 @@ class RotuloPixel extends Actor {
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
+        int escala = esc;
+        while (escala > 1 && PixelFonte.largura(texto, escala) + 4 > largura) escala--;
         if (centrado) {
-            PixelFonte.desenharCentrado(pintor, batch, texto, x + largura / 2, topo, esc, preench, borda);
+            PixelFonte.desenharCentrado(pintor, batch, texto, x + largura / 2, topo, escala, preench, borda);
         } else {
-            PixelFonte.desenhar(pintor, batch, texto, x, topo, esc, preench, borda);
+            PixelFonte.desenhar(pintor, batch, texto, x, topo, escala, preench, borda);
         }
     }
 }

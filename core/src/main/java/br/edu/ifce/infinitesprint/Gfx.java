@@ -101,6 +101,14 @@ public class Gfx implements Disposable {
         rect(x + w - e, y, e, h, c);
     }
 
+    public void repetirHorizontal(Texture t, float distancia, float y) {
+        int largura = t.getWidth();
+        int inicio = -Math.floorMod(Math.round(distancia), largura);
+        for (int x = inicio; x < LARGURA; x += largura) {
+            desenhar(t, x, y);
+        }
+    }
+
     public void desenhar(Texture t, float x, float y) {
         batch.draw(t, Math.round(x), Math.round(y));
     }
@@ -134,17 +142,18 @@ public class Gfx implements Disposable {
         if (quebrar) {
             layout.setText(fonte, s, Color.WHITE, largura, Align.left, true);
         } else {
-            layout.setText(fonte, s);
+            layout.setText(fonte, s, Color.WHITE, 0f, Align.left, false);
         }
     }
 
     private void desenharLayout(float x, float y, Color c) {
         float px = Math.round(x);
         float py = Math.round(y);
-        fonte.setColor(0f, 0f, 0f, 0.6f);
-        fonte.draw(batch, layout, px + 1f, py - 1f);
-        fonte.setColor(c);
-        fonte.draw(batch, layout, px, py);
+        // GlyphLayout stores its own colors; tint the cache after populating it.
+        fonte.getCache().clear();
+        fonte.getCache().addText(layout, px, py);
+        fonte.getCache().tint(c);
+        fonte.getCache().draw(batch);
     }
 
     public void texto(String s, float x, float y, float escala, Color c) {
@@ -159,6 +168,21 @@ public class Gfx implements Disposable {
 
     public void textoQuebrado(String s, float x, float y, float largura, float escala, Color c) {
         preparar(s, escala, largura, true);
+        desenharLayout(x, y, c);
+    }
+
+    public void textoAjustado(String s, float x, float y, float largura, float escala, Color c) {
+        float medida = larguraTexto(s, escala);
+        if (medida > largura) escala *= largura / medida;
+        texto(s, x, y, escala, c);
+    }
+
+    public void textoQuebradoAjustado(String s, float x, float y, float largura, float altura, float escala, Color c) {
+        preparar(s, escala, largura, true);
+        while (layout.height > altura && escala > 0.35f) {
+            escala *= 0.9f;
+            preparar(s, escala, largura, true);
+        }
         desenharLayout(x, y, c);
     }
 

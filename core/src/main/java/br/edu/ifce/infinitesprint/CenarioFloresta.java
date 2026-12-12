@@ -15,12 +15,8 @@ public class CenarioFloresta implements Cenario {
 
     @Override
     public void desenharFundo(Gfx g, float d) {
-        float offFundo = (d * 0.5f) % LARGURA_TILE;
-        float offChao = d % LARGURA_TILE;
-        for (int k = 0; k < 3; k++) {
-            g.desenhar(g.assets.florestaFundo, -offFundo + k * LARGURA_TILE, Y_FUNDO);
-            g.desenhar(g.assets.florestaChao, -offChao + k * LARGURA_TILE, Y_CHAO);
-        }
+        g.repetirHorizontal(g.assets.florestaFundo, d * 0.5f, Y_FUNDO);
+        g.repetirHorizontal(g.assets.florestaChao, d, Y_CHAO);
         // barras cinzas
         g.rect(0f, 216f, Gfx.LARGURA, 40f, Cores.FUNDO);
         g.rect(0f, 0f, Gfx.LARGURA, 48f, Cores.FUNDO);

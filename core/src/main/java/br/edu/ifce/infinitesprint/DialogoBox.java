@@ -46,7 +46,7 @@ public class DialogoBox {
             xTexto = 92f;
         }
         int visiveis = Math.min(l.texto.length(), (int) (tempo * LETRAS_POR_SEGUNDO));
-        g.textoQuebrado(l.texto.substring(0, visiveis), xTexto, 68f, 340f, Gfx.TXT, Cores.BRANCO);
+        g.textoQuebradoAjustado(l.texto.substring(0, visiveis), xTexto, 68f, 438f - xTexto, 43f, Gfx.TXT, Cores.BRANCO);
         if (visiveis >= l.texto.length() && ((int) (t * 3f)) % 2 == 0) {
             g.texto("ENTER >", 396f, 20f, Gfx.TXT, Cores.OURO);
         }

@@ -76,10 +76,10 @@ public final class PixelFonte {
                 marcas.add('\0');
             }
         }
-        int cols = Math.max(1, bases.size() * 6 - 1);
+        int cols = Math.max(1, bases.size() * 7 - 2);
         boolean[][] m = new boolean[LINHAS][cols];
         for (int i = 0; i < bases.size(); i++) {
-            int x0 = i * 6;
+            int x0 = i * 7;
             String[] gl = GLIFOS.get(bases.get(i));
             if (gl != null) {
                 for (int r = 0; r < 7; r++) {
@@ -121,7 +121,7 @@ public final class PixelFonte {
 
     static void desenhar(Pintor p, Batch b, String texto, int x, int y, int esc, Color preench, Color borda) {
         boolean[][] m = mascara(texto);
-        int o = Math.max(1, esc / 2);
+        int o = Math.max(1, esc / 3);
         Color brilho = clarear(preench, 0.55f);
         Color sombra = escurecer(preench, 0.22f);
         Color sombraChao = new Color(0, 0, 0, 110 / 255f);
@@ -136,14 +136,14 @@ public final class PixelFonte {
                 if (m[r][c]) p.ret(b, borda, x + c * esc - o, y + r * esc - o, esc + 2 * o, esc + 2 * o);
             }
         }
-        int faixa = Math.max(1, esc / 3);
+        int faixa = esc >= 3 ? 1 : 0;
         for (int r = 0; r < m.length; r++) {
             for (int c = 0; c < m[r].length; c++) {
                 if (!m[r][c]) continue;
                 int px = x + c * esc, py = y + r * esc;
                 p.ret(b, preench, px, py, esc, esc);
-                if (r == 0 || !m[r - 1][c]) p.ret(b, brilho, px, py, esc, faixa);
-                if (r == m.length - 1 || !m[r + 1][c]) p.ret(b, sombra, px, py + esc - faixa, esc, faixa);
+                if (faixa > 0 && (r == 0 || !m[r - 1][c])) p.ret(b, brilho, px, py, esc, faixa);
+                if (faixa > 0 && (r == m.length - 1 || !m[r + 1][c])) p.ret(b, sombra, px, py + esc - faixa, esc, faixa);
             }
         }
     }

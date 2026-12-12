@@ -118,8 +118,14 @@ abstract class TelaBase extends ScreenAdapter {
         float tw = jogo.fundoBorrado.getWidth(), th = jogo.fundoBorrado.getHeight();
         float x0 = col * (LARG_BORRADO + 2) + 1, y0 = lin * (ALT_BORRADO + 2) + 1;
         for (Rectangle r : vidros) {
-            borrado.setRegion((x0 + r.x / 8) / tw, (y0 + r.y / 8) / th,
-                    (x0 + (r.x + r.width) / 8) / tw, (y0 + (r.y + r.height) / 8) / th);
+            float u0 = (r.x + (w - Sessao.LARGURA) / 2f) / w;
+            float v0 = (r.y + (h - Sessao.ALTURA) / 2f) / h;
+            float u1 = u0 + r.width / w;
+            float v1 = v0 + r.height / h;
+            borrado.setRegion((x0 + 0.5f + u0 * (LARG_BORRADO - 1)) / tw,
+                    (y0 + 0.5f + v0 * (ALT_BORRADO - 1)) / th,
+                    (x0 + 0.5f + u1 * (LARG_BORRADO - 1)) / tw,
+                    (y0 + 0.5f + v1 * (ALT_BORRADO - 1)) / th);
             batch.draw(borrado, r.x, Pintor.y(r.y, r.height), r.width, r.height);
         }
 

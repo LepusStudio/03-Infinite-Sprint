@@ -40,7 +40,7 @@ class CartaoPersonagem extends Actor implements Focavel {
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
-        if (foco) pintor.moldura(batch, Sessao.COR_CREME, x - 6, topo - 6, w + 12, h + 12, 3);
+        if (foco) pintor.moldura(batch, Sessao.COR_CREME, x - 4, topo - 4, w + 8, h + 8, 2);
         if (selecionado) {
             pintor.ret(batch, Sessao.rgba(255, 205, 60, 55), x, topo, w, h);
             pintor.moldura(batch, Sessao.COR_OURO, x, topo, w, h, 5);
@@ -56,7 +56,7 @@ class CartaoPersonagem extends Actor implements Focavel {
         int sy = topo + 18 + (150 - sh) + (selecionado ? -4 : 0) + balanco;
         batch.draw(sprite, sx, Pintor.y(sy, sh), sw, sh);
 
-        PixelFonte.desenharCentrado(pintor, batch, nome, x + w / 2, topo + h - 12 - PixelFonte.LINHAS * 3 + 14,
-                3, selecionado ? Sessao.COR_OURO : Sessao.COR_CREME, Sessao.COR_CONTORNO);
+        PixelFonte.desenharCentrado(pintor, batch, nome, x + w / 2, topo + h - 32,
+                2, selecionado ? Sessao.COR_OURO : Sessao.COR_CREME, Sessao.COR_CONTORNO);
     }
 }

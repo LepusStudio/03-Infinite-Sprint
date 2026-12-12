@@ -11,9 +11,7 @@ public class CenarioCorredor implements Cenario {
 
     @Override
     public void desenharFundo(Gfx g, float d) {
-        float off = ((d - Corredor.X_TELA) % LARGURA_IMAGEM + LARGURA_IMAGEM) % LARGURA_IMAGEM;
-        g.desenhar(g.assets.corredor, -off, 0f);
-        g.desenhar(g.assets.corredor, -off + LARGURA_IMAGEM, 0f);
+        g.repetirHorizontal(g.assets.corredor, d - Corredor.X_TELA, 0f);
     }
 
     @Override

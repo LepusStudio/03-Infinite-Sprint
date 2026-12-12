@@ -25,6 +25,7 @@ public class Main extends Game {
     }
 
     public void novaPartida() {
+        sessao.reiniciarMusica();
         moedas.zerar();
         colisoes = 0;
         distanciaPx = 0f;
@@ -40,6 +41,7 @@ public class Main extends Game {
     }
 
     public void irParaMenu() {
+        sessao.reiniciarMusica();
         moedas.zerar();
         colisoes = 0;
         distanciaPx = 0f;

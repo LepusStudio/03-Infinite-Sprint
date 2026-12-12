@@ -151,7 +151,7 @@ final class Desenhos {
         r(0, 0, 212, 2, 0x58d088);
         r(0, 24, 212, 12, 0xfdb978);
         r(0, 36, 212, 8, 0x58d088);
-        for (int x = 14; x < 212; x += 42) r(x, 39, 4, 2, 0x2c7c58);
+        for (int x = 14; x < 212; x += 53) r(x, 39, 4, 2, 0x2c7c58);
         return fim();
     }
 

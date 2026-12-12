@@ -47,7 +47,7 @@ public class PerguntaPainel {
         g.rect(40f, 212f, 376f, 10f, Cores.PRETO);
         g.rect(41f, 213f, 374f * ratio, 8f, cor);
 
-        g.textoQuebrado(pergunta.getEnunciado(), 40f, 204f, 376f, Gfx.TXT_M, Cores.BRANCO);
+        g.textoQuebradoAjustado(pergunta.getEnunciado(), 40f, 204f, 376f, 38f, Gfx.TXT_M, Cores.BRANCO);
 
         for (int i = 0; i < Pergunta.NUM_ALTERNATIVAS; i++) {
             float y = 140f - i * 26f;
@@ -55,7 +55,7 @@ public class PerguntaPainel {
             g.rect(40f, y, 376f, 22f, sel ? Cores.CORR_AZUL : Cores.PRETO, sel ? 0.95f : 0.45f);
             g.borda(40f, y, 376f, 22f, 2f, sel ? Cores.OURO : Cores.CINZA);
             String rotulo = (char) ('A' + i) + ") " + pergunta.getAlternativa(i);
-            g.texto((sel ? "> " : "  ") + rotulo, 48f, y + 17f, Gfx.TXT_M, sel ? Cores.OURO_CLARO : Cores.BRANCO);
+            g.textoAjustado((sel ? "> " : "  ") + rotulo, 48f, y + 17f, 360f, Gfx.TXT_M, sel ? Cores.OURO_CLARO : Cores.BRANCO);
         }
     }
 }

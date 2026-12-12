@@ -139,6 +139,12 @@ public class Sessao {
         else musica.pause();
     }
 
+    void reiniciarMusica() {
+        if (musica == null) return;
+        musica.stop();
+        if (somAtivo) musica.play();
+    }
+
     void iniciarJogo() {
         main.novaPartida();
         main.irPara(new ControlesScreen(main));

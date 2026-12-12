@@ -103,6 +103,7 @@ public abstract class CorridaBaseScreen extends BaseScreen {
                 if (o.getCaixa().overlaps(jogadorCaixa)) {
                     corredor.tropecar();
                     jogo.colisoes++;
+                    if (jogo.colisoes == 3) jogo.sessao.reiniciarMusica();
                     break;
                 }
             }
@@ -218,6 +219,6 @@ public abstract class CorridaBaseScreen extends BaseScreen {
     private void desenharHud() {
         gfx.texto(titulo, 10f, 244f, Gfx.TXT_M, Cores.CINZA_CLARO);
         Moeda.desenharIcone(gfx, 350f, 232f, tempoAnim);
-        gfx.texto("MOEDAS: " + jogo.moedas.getTotal(), 366f, 244f, Gfx.TXT_M, Cores.OURO_CLARO);
+        gfx.textoAjustado("MOEDAS: " + jogo.moedas.getTotal(), 350f, 244f, 100f, Gfx.TXT_M, Cores.OURO_CLARO);
     }
 }
