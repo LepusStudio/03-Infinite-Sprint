@@ -160,9 +160,9 @@ Estas foram as ferramentas que ajudaram a dar vida ao Infinite Sprint:
 
 Este repositório faz parte da organização da **Lepus Studio**. Acesse os demais projetos pelos links abaixo:
 
-* 🐇 **Sobre a Lepus Studio** — Conheça a empresa, sua missão, visão, valores e a equipe.
+* 🐇 **Tela de login** — Todas as versões da tela de login da agenda de contatos e do Infine Sprint.
 
-  * https://github.com/LepusStudio/SobreLepusStudio
+  * https://github.com/LepusStudio/01-sistema-login
 
 * 🎮 **Infinite Sprint** — Repositório principal do jogo, com o código, documentação, informações sobre a jogabilidade e o diário de desenvolvimento (reuniões, identidade visual, personagens e cenários).
 
